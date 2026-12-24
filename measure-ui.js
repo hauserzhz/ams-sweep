@@ -26,7 +26,7 @@ async function showMeasurements(j){
   if(!enabled)return
   const state=$('measureState'),box=$('resultBox'),edit=$('formulas'),calc=$('recalc')
   function message(text,error=false){
-    state.textContent=text
+    ui.bind(state,text)
     state.className=error?'bad':''
   }
   box.replaceChildren()
@@ -40,8 +40,8 @@ async function showMeasurements(j){
     const params=[...new Set(rows.flatMap(r=>Object.keys(r.params)))]
     const headers=['Point',...cols,...params.map(k=>'Parameter '+k),'PSF']
     const data=r=>[r.point,...cols.map(k=>r.values[k]),...params.map(k=>r.params[k]),r.status]
-    const counts=rows.length+' points · '+report.failed+' to review'
-    message((preview?'Preview · ':'Saved results · ')+counts,!!report.failed)
+    const counts=()=>rows.length===1?ui.t('1 point · {0} to review',report.failed):ui.t('{0} points · {1} to review',rows.length,report.failed)
+    message(()=>ui.t(preview?'Preview':'Saved results')+' · '+counts(),!!report.failed)
     $('rowHint').hidden=$('resultSave').hidden=false
     $('resultSave').onclick=()=>{
       const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"'
@@ -52,7 +52,10 @@ async function showMeasurements(j){
     function paint(){
       const t=el('table',''),head=t.insertRow()
       headers.forEach((h,i)=>{
-        const th=el('th',h+(column===i?(dir===1?' ↑':' ↓'):''))
+        const th=translated('th',()=>{
+          const label=i===0?ui.t('Point'):i>cols.length&&i<headers.length-1?ui.t('Parameter')+' '+params[i-cols.length-1]:h
+          return label+(column===i?(dir===1?' ↑':' ↓'):'')
+        })
         th.onclick=()=>{
           dir=column===i?-dir:1;column=i
           const entries=rows.map(r=>[data(r)[i],r])
@@ -68,9 +71,10 @@ async function showMeasurements(j){
         data(r).forEach((v,i)=>{
           const err=i>0&&i<=cols.length?r.errors[cols[i-1]]:null
           const td=tr.insertCell()
-          td.textContent=err|| (typeof v==='number'?Number(v.toPrecision(7)):v??'—')
+          if(err||i===headers.length-1)ui.bind(td,err||String(v??'—'))
+          else td.textContent=typeof v==='number'?Number(v.toPrecision(7)):v??'—'
           if(err||i===headers.length-1&&v!=='success')td.className='bad'
-          td.title=err||String(v??'')
+          if(err)ui.bind(td,err,'title');else if(i!==headers.length-1)td.title=String(v??'')
         })
       }
       box.replaceChildren(t)

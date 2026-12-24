@@ -49,7 +49,7 @@ http.createServer(async(req,res)=>{
  fs.renameSync('settings.json.tmp','settings.json')
  return send(200,JSON.stringify(s))
  }
- if(req.method!=='GET'||!/^((dashboard\.html|panel\.js|measure-ui\.js|live\.js|batches\.js|loop-state\.js)|jobs\/\d{13}\/(\d+\.js|status\.json|results\.json|measurements\.json|csv\/\d+_psf\.csv))$/.test(file)||!fs.existsSync(file))return send(404,'{}')
+ if(req.method!=='GET'||!/^((dashboard\.html|i18n\.js|panel\.js|measure-ui\.js|live\.js|batches\.js|loop-state\.js)|jobs\/\d{13}\/(\d+\.js|status\.json|results\.json|measurements\.json|csv\/\d+_psf\.csv))$/.test(file)||!fs.existsSync(file))return send(404,'{}')
  res.setHeader('Cache-Control','no-store')
  res.setHeader('X-Frame-Options','DENY')
  res.setHeader('Content-Type',({'html':'text/html','js':'text/javascript','json':'application/json','csv':'text/csv'})[file.split('.').pop()]+'; charset=utf-8')

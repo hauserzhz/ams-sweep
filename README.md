@@ -6,6 +6,10 @@ Run parameter sweeps on a remote Cadence Spectre server, compare waveforms in a 
 
 ![AMS Sweep dashboard showing six divider points, measurement formulas and waveforms](docs/dashboard.png)
 
+Choose **English** or **中文** in the top-right corner of the [dashboard](http://127.0.0.1:18766/). The first visit follows the browser language and defaults to English for non-Chinese locales. This browser remembers your selection when local storage is available. Switching languages preserves unsaved settings, expressions, selected waveforms and preview results. Signal names, formulas, diagnostics from external tools and exported data retain their original text.
+
+[Preview the Chinese dashboard](docs/dashboard-zh.png)
+
 ## Quick start
 
 Use Node.js 24 from the repository root. The offline demo requires no npm install, SSH connection, PDK or Spectre license.

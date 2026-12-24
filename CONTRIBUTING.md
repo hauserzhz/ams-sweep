@@ -1,6 +1,6 @@
 # Contributing
 
-Branch from main. Add reusable examples under examples/ with template.scs, sweep_config.json and the expected point count. Keep device names, process details and circuit-specific measurements out of the scheduler. Write documentation, source comments, tests and interface text in English.
+Branch from main. Add reusable examples under examples/ with template.scs, sweep_config.json and the expected point count. Keep device names, process details and circuit-specific measurements out of the scheduler. Write documentation, source comments and tests in English. Provide both English and Simplified Chinese for dashboard labels. Keep protocol values and export fields stable across languages.
 
 Run these offline checks before submitting a change.
 

@@ -1,7 +1,8 @@
 ;(()=>{
  const box=document.getElementById('live')
  if(location.protocol==='file:'){
- box.innerHTML='<a href="http://127.0.0.1:18766/">Open live dashboard ↗</a>  Offline view shows history only. Run node panel.mjs.'
+ box.innerHTML='<a href="http://127.0.0.1:18766/" data-label>Open live dashboard ↗</a>  <span data-label>Offline view shows history only. Run node panel.mjs.</span>'
+ ui.labels(box)
  return
  }
  box.innerHTML=`<style>
@@ -15,11 +16,12 @@
  #live .ok{color:#65e1bd}#live .warn{color:#ffcb83}
  #live footer{line-height:1.8;overflow-wrap:anywhere}
  @media(max-width:900px){#live section{grid-template-columns:1fr 1fr}}
- </style><div class=head><strong>Live status</strong><small id=sample>Sampling...</small><button style="margin-left:auto">Refresh</button></div><section></section><footer></footer>`
+ </style><div class=head><strong data-label>Live status</strong><small id=sample data-label>Sampling...</small><button style="margin-left:auto" data-label>Refresh</button></div><section></section><footer></footer>`
+ ui.labels(box)
  const grid=box.querySelector('section'),stamp=box.querySelector('#sample'),btn=box.querySelector('button'),note=box.querySelector('footer')
  function metric(label,value,cls=''){
  const cell=document.createElement('div'),n=document.createElement('small'),v=document.createElement('b')
- n.textContent=label;v.textContent=value;v.className=cls;cell.append(n,v);grid.append(cell)
+ ui.bind(n,label);ui.bind(v,value);v.className=cls;cell.append(n,v);grid.append(cell)
  }
  let timer
  async function update(){
@@ -30,18 +32,18 @@
  if(!r.ok)throw Error()
  const x=await r.json()
  grid.replaceChildren()
- stamp.textContent='Linux '+new Date(x.time).toLocaleTimeString('en-GB')+'  / '+(x.remote?'SSH online · Virtuoso '+x.virtuoso+' processes':'SSH unavailable or not configured')
+ ui.bind(stamp,()=> 'Linux '+new Date(x.time).toLocaleTimeString('en-GB')+' / '+(x.remote?ui.t('SSH online · Virtuoso {0} processes',x.virtuoso):ui.t('SSH unavailable or not configured')))
  metric('Active tool',x.tool)
  metric('Virtuoso Bridge Lite',x.bridge,x.bridge==='Connected'?'ok':'warn')
- metric('Spectre processes',x.spectre===null?'—':x.spectre?x.spectre+' running':'Idle',x.spectre?'ok':'')
+ metric('Spectre processes',x.spectre===null?'—':x.spectre?()=>ui.t('{0} running',x.spectre):'Idle',x.spectre?'ok':'')
  metric('Round / block limit',x.round)
  metric('AMS concurrent points / limit',x.parallel)
  metric('VM CPU',x.remote?x.cpu+'%':'—')
  metric('VM memory',x.remote?x.mem+' / '+x.total+' GiB':'—')
  metric('AMS batch memory / limit',(x.memory??'—')+' / '+x.limit+' GiB')
- note.textContent='Activity  '+x.operation+(x.job?' ·  Batch '+x.job:'')+' · AMS CPU '+(x.cores??'—')+' / '+x.quota+' cores'
- note.title='Status reflects processes at sample time. Bridge connection checks are excluded. Short commands may finish between samples.'
- }catch{grid.replaceChildren();stamp.textContent='Update failed. Check the local server.';note.textContent='No live data'}
+ ui.bind(note,()=>ui.t('Activity')+'  '+ui.status(x.operation)+(x.job?' · '+ui.t('Batch')+' '+x.job:'')+' · AMS CPU '+(x.cores??'—')+' / '+x.quota+' '+ui.t('cores'))
+ ui.bind(note,'Status reflects processes at sample time. Bridge connection checks are excluded. Short commands may finish between samples.','title')
+ }catch{grid.replaceChildren();ui.bind(stamp,'Update failed. Check the local server.');ui.bind(note,'No live data')}
  finally{btn.disabled=false;timer=setTimeout(update,10000)}
  }
  btn.onclick=update;update()

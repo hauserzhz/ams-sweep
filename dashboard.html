@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>AMS · Spectre Simulation dashboard</title>
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title data-label>AMS · Spectre Simulation dashboard</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:26px 4%;background:#f2f5f8;color:#172b40;font:14px 'Segoe UI',sans-serif;max-width:1530px}header,section,.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header{justify-content:space-between}small,#time{color:#64768a}strong{color:#008274;letter-spacing:2px}h1{font-size:24px}aside,article{background:white;padding:21px;border:1px solid #dae2eb;border-radius:14px}main{display:grid;grid-template-columns:270px 1fr;gap:18px}button,select,a{font:inherit;color:inherit;background:white;border:1px solid #dae2eb;border-radius:8px;padding:9px;cursor:pointer;text-decoration:none}button{display:block;text-align:left;width:100%;margin:12px 0;line-height:1.8;overflow-wrap:anywhere}button.on,button:hover{background:#e7f7f4;border-color:#179485}b{font-size:24px;display:block;margin-top:6px}section{justify-content:space-between;padding:16px 0;border-bottom:1px solid #dae2eb;margin-bottom:16px}canvas{width:100%;height:340px;display:block}table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #e1eaf1}#cursor{font:14px Consolas;color:#0e756e;min-height:26px}#list{max-height:75vh;overflow:auto}#legend{color:#176c89;margin-top:14px}#chart{min-width:0}#scroll{overflow:auto;max-height:290px}progress{width:100%;accent-color:#008274}a{color:#007a70} @media(max-width:850px){main{display:block}#list{max-height:180px}aside{margin-bottom:12px}}
 
@@ -14,29 +14,44 @@
 #resultBox td:first-child,#resultBox th:first-child{text-align:left}
 #resultBox tr:hover{background:#e0f6f3;cursor:pointer}
 #resultBox td.bad,#measure .bad{color:#a03e16}
+#languages{display:inline-flex;gap:3px;padding:3px;border-radius:10px;background:#dfe8ef}
+#languages button{width:auto;margin:0;padding:5px 14px;border:0;background:transparent;color:#38536a;line-height:1.5;font-weight:600}
+#languages button[aria-pressed=true]{background:#006e64;color:white;box-shadow:0 1px 3px #15375120}
+#languages button:hover:not([aria-pressed=true]){background:#fff}
+#languages button:focus-visible{outline:3px solid #db842b;outline-offset:2px}
+#scroll,#resultBox{overflow:auto}#table th{white-space:nowrap}
 </style>
-<header><h1><strong>AMS Sweep</strong> simulation dashboard</h1><span id=time></span></header>
-<article id="live" style="margin-bottom:16px">Reading server status...</article><script src="live.js"></script>
+<script src="i18n.js"></script>
+<header>
+ <h1><strong>AMS Sweep</strong> <span data-label>simulation dashboard</span></h1>
+ <div class="row"><span id="time"></span>
+  <div id="languages" role="group" aria-label="Language / &#35821;&#35328;">
+   <button type="button" data-locale="en" lang="en">English</button>
+   <button type="button" data-locale="zh-CN" lang="zh-CN">&#20013;&#25991;</button>
+  </div>
+ </div>
+</header>
+<article id="live" style="margin-bottom:16px"><span data-label>Reading server status...</span></article><script src="live.js"></script>
 <div id="settings"></div><script src="panel.js"></script>
 <article style="margin-bottom:16px" id="loop" hidden></article>
-<main><aside>Batches<div id=list></div><small>Local results · AMS Sweep<br><span id="period">Refreshing local status</span></small></aside>
-<article id=chart><div class=row><strong id=title></strong><span id=stage></span><a id=folder>View batch files ↗</a></div>
+<main><aside><span data-label>Batches</span><div id=list></div><small><span data-label>Local results · AMS Sweep</span><br><span id="period" data-label>Refreshing local status</span></small></aside>
+<article id=chart><div class=row><strong id=title></strong><span id=stage></span><a id=folder data-label>View batch files ↗</a></div>
 <section id=metrics></section>
 <div id="measure" hidden>
- <div class="row"><strong>Measurements</strong><small id="measureState" role="status"></small>
- <button id="resultSave">Export metrics as CSV ↓</button></div>
- <details id="formulaBox"><summary>Edit Calculator expressions</summary>
- <small>Enter one Name = expression per line. Recalculate reads the full batch CSV without launching a simulation.</small>
- <textarea id="formulas" rows="5" spellcheck="false" aria-label="Measurement expressions"></textarea>
- <div class="row"><button class="primary" id="recalc">Recalculate</button><button id="resetSpec">Restore batch results</button><button id="specSave">Download measurements.json ↓</button></div>
- <small>Previews last until you reload or switch batches. Save the downloaded file in your testbench directory to use it on the next sweep.</small>
+ <div class="row"><strong data-label>Measurements</strong><small id="measureState" role="status"></small>
+ <button id="resultSave" data-label>Export metrics as CSV ↓</button></div>
+ <details id="formulaBox"><summary data-label>Edit Calculator expressions</summary>
+ <small data-label>Enter one Name = expression per line. Recalculate reads the full batch CSV without launching a simulation.</small>
+ <textarea id="formulas" rows="5" spellcheck="false" data-aria aria-label="Measurement expressions"></textarea>
+ <div class="row"><button class="primary" id="recalc" data-label>Recalculate</button><button id="resetSpec" data-label>Restore batch results</button><button id="specSave" data-label>Download measurements.json ↓</button></div>
+ <small data-label>Previews last until you reload or switch batches. Save the downloaded file in your testbench directory to use it on the next sweep.</small>
  </details>
  <div id="resultBox"></div>
- <small id="rowHint">Select a column to sort or a row to view its waveform. Orange cells explain errors.</small>
+ <small id="rowHint" data-label>Select a column to sort or a row to view its waveform. Orange cells explain errors.</small>
 </div>
-<div class=row>Signal<select id=sig></select> Point<select id=pt></select><a id=csv download>Download CSV ↓</a></div>
+<div class=row><span data-label>Signal</span><select id=sig></select> <span data-label>Point</span><select id=pt></select><a id=csv download data-label>Download CSV ↓</a></div>
 <div id=legend></div><canvas id=plot></canvas><div id=cursor></div><div id=scroll><table id=table></table></div></article></main>
-<footer style="margin-top:20px;color:#536579">Integrations &nbsp;
+<footer style="margin-top:20px;color:#536579"><span data-label>Integrations</span> &nbsp;
 <a href="https://github.com/Arcadia-1/virtuoso-bridge-lite" target="_blank" rel="noopener noreferrer">Virtuoso Bridge Lite</a>
 <a href="https://github.com/THUjry/HarnessAMS" target="_blank" rel="noopener noreferrer">HarnessAMS</a>
 <a href="https://github.com/THUjry/dsh-harnessams-SmartAnaSim" target="_blank" rel="noopener noreferrer">SmartAnaSim</a></footer>
@@ -46,40 +61,45 @@ const $=id=>document.getElementById(id),colors=['#008775','#df631e','#4268db','#
 let jobs=[],job,cache={},key='',curves=[],xpos
 function script(src){let s=document.createElement('script');s.src=src;s.onload=s.onerror=()=>s.remove();document.body.append(s)}
 function refresh(){script('batches.js?'+Date.now());script('loop-state.js?'+Date.now())}
+function translated(tag,value){return ui.bind(document.createElement(tag),value)}
 function showLoop(x){
  const box=$('loop');box.hidden=false
- box.replaceChildren(el('strong','Optimization '+x.stage+' '+x.history.length+' / '+x.limit),el('small','  Updated '+x.updated+'  Run '+x.id))
- if(x.stage==='Awaiting approval')box.append(el('p','Submissions paused. To approve the next block, run node loop.mjs approve '+x.id+' '+x.limit+''))
+ box.replaceChildren(translated('strong',()=>ui.t('Optimization')+' '+ui.status(x.stage)+' '+x.history.length+' / '+x.limit),
+  translated('small',()=>ui.t('Updated')+' '+x.updated+'  '+ui.t('Run')+' '+x.id))
+ if(x.stage==='Awaiting approval')box.append(translated('p',()=>ui.t('Submissions paused. To approve the next block, run')+' node loop.mjs approve '+x.id+' '+x.limit))
  for(const h of x.history){
- const line=el('p','Round '+h.round+'   Parameters '+JSON.stringify(h.params)+' ')
- if(h.job){const a=el('a','View '+h.job);a.href='#chart';a.onclick=()=>{const j=jobs.find(j=>j.id===h.job);if(j)select(j)};line.append(a)}
+ const line=el('p','')
+ line.append(translated('span',()=>ui.t('Round {0}',h.round)+'   '+ui.t('Parameters')+' '+JSON.stringify(h.params)+' '))
+ if(h.job){const a=translated('a',()=>ui.t('View')+' '+h.job);a.href='#chart';a.onclick=()=>{const j=jobs.find(j=>j.id===h.job);if(j)select(j)};line.append(a)}
  box.append(line)
- if(h.analysis)box.append(el('div',h.analysis))
+ if(h.analysis)box.append(translated('div',h.analysis))
  }
 }
 function el(tag,txt){let e=document.createElement(tag);e.textContent=txt;return e}
 function render(data){
- jobs=data;$('time').textContent='Refreshed at '+new Date().toLocaleTimeString('en-GB')+' · '+data.length+' batches'
+ jobs=data
+ const clock=new Date().toLocaleTimeString('en-GB')
+ ui.bind($('time'),()=>ui.t(data.length===1?'Refreshed at {0} · 1 batch':'Refreshed at {0} · {1} batches',clock,data.length))
  $('list').replaceChildren()
  for(let j of data){
  let b=el('button',j.project+' · '+(j.done||0)+'/'+(j.total||'…'))
- b.append(document.createElement('br'),el('small',j.id+' · '+j.state))
+ b.append(document.createElement('br'),translated('small',()=>j.id+' · '+ui.status(j.state)))
  b.onclick=()=>select(j);b.id='j'+j.id;$('list').append(b)}
  let j=data.find(j=>j.id===job?.id)||data[0];if(j)select(j)
 }
 function select(j){
  document.querySelectorAll('#list button').forEach(b=>b.classList.toggle('on',b.id==='j'+j.id))
  const k=JSON.stringify(j);if(k===key)return;key=k;job=j
- $('title').textContent=j.project;$('folder').href='jobs/'+j.id+'/'+(location.protocol==='file:'?'':'status.json');$('folder').textContent=location.protocol==='file:'?'View batch files ↗':'View status JSON ↗'
- $('stage').textContent=(j.watch?.stage||j.state)+(j.watch?' · '+new Date(j.watch.time).toLocaleTimeString('en-GB'):'')
+ $('title').textContent=j.project;$('folder').href='jobs/'+j.id+'/'+(location.protocol==='file:'?'':'status.json');ui.bind($('folder'),location.protocol==='file:'?'View batch files ↗':'View status JSON ↗')
+ ui.bind($('stage'),()=>ui.status(j.watch?.stage||j.state)+(j.watch?' · '+new Date(j.watch.time).toLocaleTimeString('en-GB'):''))
  $('metrics').replaceChildren()
  for(let [name,val] of Object.entries({'Completed':(j.done||0)+' / '+(j.total||'…'),'Succeeded':j.ok||0,'Failed':j.failed||0,'Points with waveforms':j.waves.length})){
- let d=el('div',name);d.append(el('b',val));$('metrics').append(d)}
+ let d=el('div','');d.append(translated('span',name),el('b',val));$('metrics').append(d)}
  const t=$('table');t.replaceChildren()
- const row=(tag,arr)=>{let tr=el('tr','');for(let x of arr)tr.append(el(tag,x));t.append(tr)}
+ const row=(tag,arr)=>{let tr=el('tr','');arr.forEach((x,i)=>tr.append(tag==='th'||i>=2?translated(tag,x):el(tag,x)));t.append(tr)}
  row('th',['Point','Sweep parameters','Simulation','Parsing'])
  for(let p of j.points||[])row('td',[p.point_name,Object.entries(p.params||{}).map(([n,v])=>n+' = '+v).join(' '),p.status,j.waves.find(w=>w.point===p.point_name)?.status||'—'])
- cache={};$('pt').replaceChildren(new Option('Compare first 9 points','all'));$('sig').replaceChildren()
+ cache={};$('pt').replaceChildren(ui.bind(new Option('','all'),'Compare first 9 points'));$('sig').replaceChildren()
  for(let w of j.waves)$('pt').add(new Option(w.point,w.point))
  showMeasurements(j)
  load()
@@ -101,19 +121,25 @@ function draw(){
  c.width=W*r;c.height=H*r;let g=c.getContext('2d');g.scale(r,r)
  curves=Object.keys(cache).sort().filter(i=>(p==='all'||i===p)&&cache[i][name]).slice(0,9).map(i=>[i,cache[i][name]])
  $('csv').hidden=!curves.length;$('cursor').textContent='';$('legend').replaceChildren()
- if(!curves.length){$('legend').textContent='No waveforms available';return}
- $('csv').href='jobs/'+job.id+'/csv/'+curves[0][0]+'_psf.csv';$('csv').textContent='Download '+curves[0][0]+' CSV ↓'
+ if(!curves.length){$('legend').textContent=ui.t('No waveforms available');return}
+ $('csv').href='jobs/'+job.id+'/csv/'+curves[0][0]+'_psf.csv';$('csv').textContent=ui.t('Download {0} CSV ↓',curves[0][0])
  let ac=(name.startsWith('ac_')||Object.hasOwn(cache[curves[0][0]],'freq'))&&curves.every(([,a])=>a.every(([x])=>x>0)),tran=!ac&&(job.project.startsWith('DEMO')||Object.hasOwn(cache[curves[0][0]],'time')),fx=x=>ac?Math.log10(x):tran?x*1e9:x,lo=Infinity,hi=-Infinity,min=Infinity,max=-Infinity
  for(let [,a] of curves)for(let [x,y] of a){lo=Math.min(lo,fx(x));hi=Math.max(hi,fx(x));min=Math.min(min,y);max=Math.max(max,y)}
  let dx=hi-lo||1,dy=max-min||1,X=x=>76+(fx(x)-lo)/dx*(W-100),Y=y=>298-(y-min)/dy*268
  g.font='12px Consolas';g.fillStyle='#60758a';g.strokeStyle='#e0e8ed'
  for(let i=0;i<=5;i++){let y=298-i*53.6;g.beginPath();g.moveTo(76,y);g.lineTo(W-24,y);g.stroke();g.fillText((min+dy*i/5).toPrecision(4),2,y+4)
  let v=lo+i*dx/5;g.fillText((ac?10**v:v).toPrecision(3),60+i*(W-100)/5,321)}
- g.fillText(ac?'Frequency (Hz) · magnitude':(tran?'Time (ns)':'Sweep')+' · '+name,76,15)
+ g.fillText(ui.t(ac?'Frequency (Hz) · magnitude':tran?'Time (ns)':'Sweep')+' · '+name,76,15)
  curves.forEach(([i,a],k)=>{let lab=el('span','● '+i+' ');lab.style.color=g.strokeStyle=colors[k];$('legend').append(lab)
  g.lineWidth=1.8;g.beginPath();for(let [x,y] of a)g.lineTo(X(x),Y(y));g.stroke()})
  if(xpos>76&&xpos<W-24){g.strokeStyle='#789';g.lineWidth=1;g.beginPath();g.moveTo(xpos,25);g.lineTo(xpos,300);g.stroke()
  $('cursor').textContent=curves.map(([i,a])=>{let [x,y]=a.reduce((b,d)=>Math.abs(X(d[0])-xpos)<Math.abs(X(b[0])-xpos)?d:b);return i+' @ '+(tran?x*1e9:x).toPrecision(5)+(ac?' Hz':tran?' ns':'')+' = '+y.toPrecision(6)}).join(' | ')}
 }
+ui.labels(document.querySelector('main'))
+ui.labels(document.querySelector('header'))
+ui.labels(document.querySelector('body > footer'))
+ui.bind(document.querySelector('title'),'AMS · Spectre Simulation dashboard')
+document.addEventListener('ams-language',draw)
+ui.init()
 $('plot').onmousemove=e=>{xpos=e.offsetX;draw()};$('sig').onchange=draw;$('pt').onchange=load;onresize=draw;refresh();scheduleRefresh()
 </script></html>
