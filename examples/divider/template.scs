@@ -1,0 +1,8 @@
+// Resistive divider driven by a DC source
+simulator lang=spectre
+parameters supply=@@supply@@ rtop=@@rtop@@ rbot=@@rbot@@
+V0 (vin 0) vsource dc=supply
+R0 (vin vout) resistor r=rtop
+R1 (vout 0) resistor r=rbot
+save vout
+tran tran stop=1u maxstep=10n

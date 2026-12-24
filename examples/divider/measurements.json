@@ -1,0 +1,8 @@
+{
+  "measurements": {
+    "Vavg": "average(clip(VT(\"/vout\") 200n 1u))",
+    "Vpp": "peakToPeak(vout)",
+    "Gain": "Vavg / VAR(\"supply\")",
+    "Error_mV": "1k * (Vavg - VAR(\"supply\") * VAR(\"rbot\") / (VAR(\"rtop\") + VAR(\"rbot\")))"
+  }
+}

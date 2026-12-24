@@ -1,0 +1,7 @@
+{
+  "signal": "vout",
+  "reduce": "last",
+  "direction": "max",
+  "target": 0.85,
+  "gain": 0.001
+}

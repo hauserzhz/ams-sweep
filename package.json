@@ -1,0 +1,14 @@
+{
+  "name": "ams-sweep",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "test": "node --test",
+    "dashboard": "node panel.mjs",
+    "demo": "node run.mjs demo examples/divider"
+  }
+}

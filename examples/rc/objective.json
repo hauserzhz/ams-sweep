@@ -1,0 +1,7 @@
+{
+  "signal": "ac_vout",
+  "reduce": "last",
+  "direction": "min",
+  "target": 0.0001,
+  "gain": 1e-06
+}

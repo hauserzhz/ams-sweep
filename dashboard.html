@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>AMS · Spectre Simulation dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:26px 4%;background:#f2f5f8;color:#172b40;font:14px 'Segoe UI',sans-serif;max-width:1530px}header,section,.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header{justify-content:space-between}small,#time{color:#64768a}strong{color:#008274;letter-spacing:2px}h1{font-size:24px}aside,article{background:white;padding:21px;border:1px solid #dae2eb;border-radius:14px}main{display:grid;grid-template-columns:270px 1fr;gap:18px}button,select,a{font:inherit;color:inherit;background:white;border:1px solid #dae2eb;border-radius:8px;padding:9px;cursor:pointer;text-decoration:none}button{display:block;text-align:left;width:100%;margin:12px 0;line-height:1.8;overflow-wrap:anywhere}button.on,button:hover{background:#e7f7f4;border-color:#179485}b{font-size:24px;display:block;margin-top:6px}section{justify-content:space-between;padding:16px 0;border-bottom:1px solid #dae2eb;margin-bottom:16px}canvas{width:100%;height:340px;display:block}table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #e1eaf1}#cursor{font:14px Consolas;color:#0e756e;min-height:26px}#list{max-height:75vh;overflow:auto}#legend{color:#176c89;margin-top:14px}#chart{min-width:0}#scroll{overflow:auto;max-height:290px}progress{width:100%;accent-color:#008274}a{color:#007a70} @media(max-width:850px){main{display:block}#list{max-height:180px}aside{margin-bottom:12px}}
+
+#measure{margin:4px 0 20px;border:1px solid #d9e5ee;border-radius:12px;padding:16px;background:#f9fbfd}
+#measure .row{gap:10px}#measure button{width:auto;padding:5px 12px;margin:0;font-size:13px}
+#measure summary{cursor:pointer;color:#246078;padding:10px 0}
+#measure textarea{display:block;width:100%;resize:vertical;border-radius:8px;border:1px solid #b6cad8;padding:12px;line-height:1.6;font:14px/1.7 Consolas,monospace;margin-bottom:10px}
+#measure button.primary{background:#00766e;color:white}#measure button:disabled{opacity:.5}
+#measure small{line-height:2}#measure strong{margin-right:auto}
+#resultBox{overflow:auto;max-height:260px;margin-top:10px}
+#resultBox th{background:#eaf1f7;position:sticky;top:0;cursor:pointer}
+#resultBox td,#resultBox th{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+#resultBox td:first-child,#resultBox th:first-child{text-align:left}
+#resultBox tr:hover{background:#e0f6f3;cursor:pointer}
+#resultBox td.bad,#measure .bad{color:#a03e16}
+</style>
+<header><h1><strong>AMS Sweep</strong> simulation dashboard</h1><span id=time></span></header>
+<article id="live" style="margin-bottom:16px">Reading server status...</article><script src="live.js"></script>
+<div id="settings"></div><script src="panel.js"></script>
+<article style="margin-bottom:16px" id="loop" hidden></article>
+<main><aside>Batches<div id=list></div><small>Local results · AMS Sweep<br><span id="period">Refreshing local status</span></small></aside>
+<article id=chart><div class=row><strong id=title></strong><span id=stage></span><a id=folder>View batch files ↗</a></div>
+<section id=metrics></section>
+<div id="measure" hidden>
+ <div class="row"><strong>Measurements</strong><small id="measureState" role="status"></small>
+ <button id="resultSave">Export metrics as CSV ↓</button></div>
+ <details id="formulaBox"><summary>Edit Calculator expressions</summary>
+ <small>Enter one Name = expression per line. Recalculate reads the full batch CSV without launching a simulation.</small>
+ <textarea id="formulas" rows="5" spellcheck="false" aria-label="Measurement expressions"></textarea>
+ <div class="row"><button class="primary" id="recalc">Recalculate</button><button id="resetSpec">Restore batch results</button><button id="specSave">Download measurements.json ↓</button></div>
+ <small>Previews last until you reload or switch batches. Save the downloaded file in your testbench directory to use it on the next sweep.</small>
+ </details>
+ <div id="resultBox"></div>
+ <small id="rowHint">Select a column to sort or a row to view its waveform. Orange cells explain errors.</small>
+</div>
+<div class=row>Signal<select id=sig></select> Point<select id=pt></select><a id=csv download>Download CSV ↓</a></div>
+<div id=legend></div><canvas id=plot></canvas><div id=cursor></div><div id=scroll><table id=table></table></div></article></main>
+<footer style="margin-top:20px;color:#536579">Integrations &nbsp;
+<a href="https://github.com/Arcadia-1/virtuoso-bridge-lite" target="_blank" rel="noopener noreferrer">Virtuoso Bridge Lite</a>
+<a href="https://github.com/THUjry/HarnessAMS" target="_blank" rel="noopener noreferrer">HarnessAMS</a>
+<a href="https://github.com/THUjry/dsh-harnessams-SmartAnaSim" target="_blank" rel="noopener noreferrer">SmartAnaSim</a></footer>
+<script src="measure-ui.js"></script>
+<script>
+const $=id=>document.getElementById(id),colors=['#008775','#df631e','#4268db','#924abb','#b63360','#147da4','#827a00','#80452c','#536582']
+let jobs=[],job,cache={},key='',curves=[],xpos
+function script(src){let s=document.createElement('script');s.src=src;s.onload=s.onerror=()=>s.remove();document.body.append(s)}
+function refresh(){script('batches.js?'+Date.now());script('loop-state.js?'+Date.now())}
+function showLoop(x){
+ const box=$('loop');box.hidden=false
+ box.replaceChildren(el('strong','Optimization '+x.stage+' '+x.history.length+' / '+x.limit),el('small','  Updated '+x.updated+'  Run '+x.id))
+ if(x.stage==='Awaiting approval')box.append(el('p','Submissions paused. To approve the next block, run node loop.mjs approve '+x.id+' '+x.limit+''))
+ for(const h of x.history){
+ const line=el('p','Round '+h.round+'   Parameters '+JSON.stringify(h.params)+' ')
+ if(h.job){const a=el('a','View '+h.job);a.href='#chart';a.onclick=()=>{const j=jobs.find(j=>j.id===h.job);if(j)select(j)};line.append(a)}
+ box.append(line)
+ if(h.analysis)box.append(el('div',h.analysis))
+ }
+}
+function el(tag,txt){let e=document.createElement(tag);e.textContent=txt;return e}
+function render(data){
+ jobs=data;$('time').textContent='Refreshed at '+new Date().toLocaleTimeString('en-GB')+' · '+data.length+' batches'
+ $('list').replaceChildren()
+ for(let j of data){
+ let b=el('button',j.project+' · '+(j.done||0)+'/'+(j.total||'…'))
+ b.append(document.createElement('br'),el('small',j.id+' · '+j.state))
+ b.onclick=()=>select(j);b.id='j'+j.id;$('list').append(b)}
+ let j=data.find(j=>j.id===job?.id)||data[0];if(j)select(j)
+}
+function select(j){
+ document.querySelectorAll('#list button').forEach(b=>b.classList.toggle('on',b.id==='j'+j.id))
+ const k=JSON.stringify(j);if(k===key)return;key=k;job=j
+ $('title').textContent=j.project;$('folder').href='jobs/'+j.id+'/'+(location.protocol==='file:'?'':'status.json');$('folder').textContent=location.protocol==='file:'?'View batch files ↗':'View status JSON ↗'
+ $('stage').textContent=(j.watch?.stage||j.state)+(j.watch?' · '+new Date(j.watch.time).toLocaleTimeString('en-GB'):'')
+ $('metrics').replaceChildren()
+ for(let [name,val] of Object.entries({'Completed':(j.done||0)+' / '+(j.total||'…'),'Succeeded':j.ok||0,'Failed':j.failed||0,'Points with waveforms':j.waves.length})){
+ let d=el('div',name);d.append(el('b',val));$('metrics').append(d)}
+ const t=$('table');t.replaceChildren()
+ const row=(tag,arr)=>{let tr=el('tr','');for(let x of arr)tr.append(el(tag,x));t.append(tr)}
+ row('th',['Point','Sweep parameters','Simulation','Parsing'])
+ for(let p of j.points||[])row('td',[p.point_name,Object.entries(p.params||{}).map(([n,v])=>n+' = '+v).join(' '),p.status,j.waves.find(w=>w.point===p.point_name)?.status||'—'])
+ cache={};$('pt').replaceChildren(new Option('Compare first 9 points','all'));$('sig').replaceChildren()
+ for(let w of j.waves)$('pt').add(new Option(w.point,w.point))
+ showMeasurements(j)
+ load()
+}
+function load(){
+ let pts=job.waves.filter(w=>$('pt').value==='all'||w.point===$('pt').value).slice(0,9)
+ for(let w of pts)if(!cache[w.point])script('jobs/'+job.id+'/'+w.point+'.js')
+ draw()
+}
+function wave(id,p,map){
+ if(job.id!==id)return;cache[p]=map
+ if(!$('sig').length){for(let s of Object.keys(map).sort())$('sig').add(new Option(s,s))
+ const first=Object.keys(map).find(n=>!['time','ac_freq','freq'].includes(n));if(first)$('sig').value=first}
+ draw()
+}
+function draw(){
+ if(!job)return
+ let name=$('sig').value,p=$('pt').value,c=$('plot'),W=c.clientWidth,H=340,r=devicePixelRatio
+ c.width=W*r;c.height=H*r;let g=c.getContext('2d');g.scale(r,r)
+ curves=Object.keys(cache).sort().filter(i=>(p==='all'||i===p)&&cache[i][name]).slice(0,9).map(i=>[i,cache[i][name]])
+ $('csv').hidden=!curves.length;$('cursor').textContent='';$('legend').replaceChildren()
+ if(!curves.length){$('legend').textContent='No waveforms available';return}
+ $('csv').href='jobs/'+job.id+'/csv/'+curves[0][0]+'_psf.csv';$('csv').textContent='Download '+curves[0][0]+' CSV ↓'
+ let ac=(name.startsWith('ac_')||Object.hasOwn(cache[curves[0][0]],'freq'))&&curves.every(([,a])=>a.every(([x])=>x>0)),tran=!ac&&(job.project.startsWith('DEMO')||Object.hasOwn(cache[curves[0][0]],'time')),fx=x=>ac?Math.log10(x):tran?x*1e9:x,lo=Infinity,hi=-Infinity,min=Infinity,max=-Infinity
+ for(let [,a] of curves)for(let [x,y] of a){lo=Math.min(lo,fx(x));hi=Math.max(hi,fx(x));min=Math.min(min,y);max=Math.max(max,y)}
+ let dx=hi-lo||1,dy=max-min||1,X=x=>76+(fx(x)-lo)/dx*(W-100),Y=y=>298-(y-min)/dy*268
+ g.font='12px Consolas';g.fillStyle='#60758a';g.strokeStyle='#e0e8ed'
+ for(let i=0;i<=5;i++){let y=298-i*53.6;g.beginPath();g.moveTo(76,y);g.lineTo(W-24,y);g.stroke();g.fillText((min+dy*i/5).toPrecision(4),2,y+4)
+ let v=lo+i*dx/5;g.fillText((ac?10**v:v).toPrecision(3),60+i*(W-100)/5,321)}
+ g.fillText(ac?'Frequency (Hz) · magnitude':(tran?'Time (ns)':'Sweep')+' · '+name,76,15)
+ curves.forEach(([i,a],k)=>{let lab=el('span','● '+i+' ');lab.style.color=g.strokeStyle=colors[k];$('legend').append(lab)
+ g.lineWidth=1.8;g.beginPath();for(let [x,y] of a)g.lineTo(X(x),Y(y));g.stroke()})
+ if(xpos>76&&xpos<W-24){g.strokeStyle='#789';g.lineWidth=1;g.beginPath();g.moveTo(xpos,25);g.lineTo(xpos,300);g.stroke()
+ $('cursor').textContent=curves.map(([i,a])=>{let [x,y]=a.reduce((b,d)=>Math.abs(X(d[0])-xpos)<Math.abs(X(b[0])-xpos)?d:b);return i+' @ '+(tran?x*1e9:x).toPrecision(5)+(ac?' Hz':tran?' ns':'')+' = '+y.toPrecision(6)}).join(' | ')}
+}
+$('plot').onmousemove=e=>{xpos=e.offsetX;draw()};$('sig').onchange=draw;$('pt').onchange=load;onresize=draw;refresh();scheduleRefresh()
+</script></html>

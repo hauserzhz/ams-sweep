@@ -1,0 +1,15 @@
+settings.json
+jobs/
+loops/
+batches.js
+loop-state.js
+.env*
+*.log
+*.raw/
+__pycache__/
+*.pyc
+node_modules/
+private/
+.vscode/
+.DS_Store
+*.tmp

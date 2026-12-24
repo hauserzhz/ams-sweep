@@ -1,0 +1,17 @@
+{
+  "parameters": {
+    "supply": [
+      1,
+      1.8
+    ],
+    "rtop": [
+      1000,
+      2000,
+      3000
+    ],
+    "rbot": [
+      1000
+    ]
+  },
+  "sweep_mode": "cross_product"
+}

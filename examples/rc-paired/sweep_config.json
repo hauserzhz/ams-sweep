@@ -1,0 +1,15 @@
+{
+  "parameters": {
+    "r_val": [
+      "1k",
+      "2k",
+      "3k"
+    ],
+    "c_val": [
+      "3n",
+      "2n",
+      "1n"
+    ]
+  },
+  "sweep_mode": "zip"
+}

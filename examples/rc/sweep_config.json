@@ -1,0 +1,14 @@
+{
+  "parameters": {
+    "r_val": [
+      "1k",
+      "2k",
+      "5k"
+    ],
+    "c_val": [
+      "1n",
+      "2n"
+    ]
+  },
+  "sweep_mode": "cross_product"
+}

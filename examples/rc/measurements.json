@@ -1,0 +1,7 @@
+{
+  "measurements": {
+    "Gain_1k_dB": "value(dB20(VF(\"/vout\")) 1k)",
+    "BW_Hz": "cross(dB20(VF(\"/vout\")) -3 1 \"falling\" nil nil)",
+    "Phase_deg": "value(phaseDegUnwrapped(VF(\"/vout\")) BW_Hz)"
+  }
+}
